@@ -74,7 +74,8 @@ npm test
 ```
 
 The API tests start their own SQL Server in Docker, under the same licence, and throw it away
-afterwards.
+afterwards. GitHub runs all the tests on every push to `main`, and also starts the whole shop in
+Docker to see that the parts work together.
 
 ## How it works
 

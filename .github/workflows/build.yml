@@ -1,0 +1,64 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: api/global.json
+      - run: dotnet build OnlineStore.slnx --configuration Release
+      # The tests start their own SQL Server. Docker is already there on GitHub's machines.
+      - run: dotnet test --solution OnlineStore.slnx --configuration Release --no-build
+
+  client:
+    name: Client
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npx prettier --check src
+      - run: npm test -- --watch=false
+      - run: npm run build
+
+  shop:
+    name: Whole shop in Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Made up for this run and gone when it ends.
+      - name: Fill in the settings
+        run: |
+          cat > .env <<END
+          ACCEPT_EULA=Y
+          DB_PASSWORD=Aa1$(openssl rand -hex 16)
+          JWT_SIGNING_KEY=$(openssl rand -hex 32)
+          ADMIN_EMAIL=admin@example.com
+          ADMIN_PASSWORD=$(openssl rand -hex 16)
+          END
+      # Only succeeds once the client can get an answer from the database through the API.
+      - run: docker compose up --build --detach --wait
+      - run: curl --fail --silent --show-error http://localhost:8080/api/products
+      - if: failure()
+        run: docker compose logs
