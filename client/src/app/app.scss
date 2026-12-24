@@ -19,13 +19,41 @@ header {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin-right: auto;
   color: inherit;
   font-size: 1.125rem;
   font-weight: 700;
   text-decoration: none;
 }
 
+nav {
+  display: flex;
+  margin-inline: 1rem auto;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}
+
 .name {
+  overflow: hidden;
+  max-width: 10rem;
+  margin-left: 0.5rem;
   color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .bar {
+    gap: 0;
+  }
+
+  .brand span,
+  .name {
+    display: none;
+  }
+
+  nav {
+    margin-left: 0.25rem;
+  }
 }

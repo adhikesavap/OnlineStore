@@ -1,0 +1,88 @@
+<div class="page">
+  <h1>Your cart</h1>
+
+  @if (cart.count() === 0) {
+    <div class="empty">
+      <h2>Nothing here yet</h2>
+      <p>Things you add will wait for you here.</p>
+      <a mat-flat-button routerLink="/products">Go to the shop</a>
+    </div>
+  } @else if (lines(); as lines) {
+    <div class="columns">
+      <ul class="lines">
+        @for (line of lines; track line.productId) {
+          <li>
+            @if (line.product; as product) {
+              <div class="picture">
+                @if (product.imageUrl; as url) {
+                  <img [src]="url" alt="" />
+                }
+              </div>
+              <div class="what">
+                <h2>{{ product.name }}</h2>
+                <p class="each">{{ product.price | currency }} each</p>
+                @if (!line.available) {
+                  <p class="short" role="alert">
+                    {{ product.stock === 0 ? 'Sold out' : 'Only ' + product.stock + ' left' }}
+                  </p>
+                }
+              </div>
+              <div class="quantity">
+                <button
+                  mat-icon-button
+                  type="button"
+                  [attr.aria-label]="'One less ' + product.name"
+                  (click)="cart.setQuantity(product.id, line.quantity - 1)"
+                >
+                  <mat-icon>{{ line.quantity === 1 ? 'delete' : 'remove' }}</mat-icon>
+                </button>
+                <span aria-live="polite">{{ line.quantity }}</span>
+                <button
+                  mat-icon-button
+                  type="button"
+                  [attr.aria-label]="'One more ' + product.name"
+                  [disabled]="line.quantity >= line.most"
+                  (click)="cart.setQuantity(product.id, line.quantity + 1)"
+                >
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+              <p class="sum">{{ product.price * line.quantity | currency }}</p>
+            } @else {
+              <div class="picture"></div>
+              <div class="what">
+                <h2>No longer sold</h2>
+                <p class="short">Take this out to carry on.</p>
+              </div>
+              <button mat-button type="button" (click)="cart.setQuantity(line.productId, 0)">
+                Remove
+              </button>
+            }
+          </li>
+        }
+      </ul>
+
+      <aside>
+        <p class="total">
+          <span>Total</span>
+          <strong>{{ total() | currency }}</strong>
+        </p>
+        @if (user()) {
+          <app-checkout [total]="total()" [ready]="ready()" (refused)="request.reload()" />
+        } @else {
+          <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: '/cart' }">
+            Sign in to order
+          </a>
+          <p class="note">Your cart will still be here.</p>
+        }
+      </aside>
+    </div>
+  } @else if (request.error()) {
+    <div class="problem" role="alert">
+      <p>We couldn't load your cart.</p>
+      <button mat-button type="button" (click)="request.reload()">Try again</button>
+    </div>
+  } @else {
+    <p class="note" role="status">Loading your cart…</p>
+  }
+</div>

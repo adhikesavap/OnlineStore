@@ -1,0 +1,70 @@
+<div class="page">
+  <h1>Your orders</h1>
+
+  @if (justPlaced(); as order) {
+    <p class="done" role="status">
+      Order {{ order.id }} is placed. Keep {{ order.total | currency }} ready for when it arrives.
+    </p>
+  }
+
+  @if (request.error()) {
+    <div class="problem" role="alert">
+      <p>We couldn't load your orders.</p>
+      <button mat-button type="button" (click)="request.reload()">Try again</button>
+    </div>
+  } @else if (orders(); as page) {
+    @for (order of page.items; track order.id) {
+      <article>
+        <header>
+          <h2>Order {{ order.id }}</h2>
+          <time [attr.datetime]="order.placedAt">{{
+            order.placedAt | date: 'd MMM y, h:mm a'
+          }}</time>
+        </header>
+        <table>
+          <caption class="cdk-visually-hidden">
+            What is in order
+            {{
+              order.id
+            }}
+          </caption>
+          <tbody>
+            @for (line of order.lines; track $index) {
+              <tr>
+                <td>{{ line.productName }}</td>
+                <td class="number">{{ line.quantity }} × {{ line.unitPrice | currency }}</td>
+                <td class="number">{{ line.quantity * line.unitPrice | currency }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="2">Total</th>
+              <td class="number">{{ order.total | currency }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="address">Delivering to {{ order.deliveryAddress }} · {{ order.phone }}</p>
+      </article>
+    } @empty {
+      <div class="empty">
+        <h2>No orders yet</h2>
+        <p>Your orders will show up here.</p>
+        <a mat-flat-button routerLink="/products">Go to the shop</a>
+      </div>
+    }
+
+    @if (page.total > page.pageSize) {
+      <mat-paginator
+        aria-label="Order pages"
+        hidePageSize
+        [length]="page.total"
+        [pageSize]="page.pageSize"
+        [pageIndex]="page.page - 1"
+        (page)="goTo($event.pageIndex + 1)"
+      />
+    }
+  } @else {
+    <p class="address" role="status">Loading your orders…</p>
+  }
+</div>

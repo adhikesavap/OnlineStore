@@ -1,8 +1,25 @@
 <header>
   <div class="bar">
-    <a class="brand" routerLink="/">
+    <a class="brand" routerLink="/" aria-label="Online Store, home">
       <img src="favicon.svg" alt="" width="32" height="32" />
-      Online Store
+      <span>Online Store</span>
+    </a>
+
+    <nav aria-label="Main">
+      <a mat-button routerLink="/products" routerLinkActive="active">Shop</a>
+      @if (session.user()) {
+        <a mat-button routerLink="/orders" routerLinkActive="active">Orders</a>
+      }
+    </nav>
+
+    <a
+      mat-icon-button
+      routerLink="/cart"
+      [attr.aria-label]="'Cart, ' + cart.count() + ' items'"
+      [matBadge]="cart.count()"
+      [matBadgeHidden]="cart.count() === 0"
+    >
+      <mat-icon>shopping_cart</mat-icon>
     </a>
 
     @if (session.user(); as user) {

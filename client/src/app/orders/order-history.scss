@@ -1,0 +1,68 @@
+h1 {
+  margin-bottom: 1.5rem;
+}
+
+.done {
+  margin-bottom: 1.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: 10px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+article {
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+time,
+.address {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+table {
+  width: 100%;
+  margin-block: 0.75rem;
+  border-collapse: collapse;
+}
+
+td,
+th {
+  padding: 0.5rem 0;
+  text-align: left;
+}
+
+.number {
+  padding-left: 1rem;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+tfoot {
+  border-top: 1px solid var(--line);
+  font-weight: 650;
+}
+
+mat-paginator {
+  background: none;
+}
+
+.problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
