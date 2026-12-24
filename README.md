@@ -9,27 +9,44 @@ orders. Admins manage the products.
 
 ## Run it
 
-You need the .NET 10 SDK, Node 24 or newer, and Docker.
+### The whole shop, in Docker
 
-**1. Start the database.** Copy `.env.example` to `.env`, read the note about SQL Server's
-licence, choose a password, and run this in the project folder:
+1. Copy `.env.example` to `.env`, read the note about SQL Server's licence, and fill in the rest.
+2. Run this in the project folder. The first time takes a few minutes.
+
+   ```powershell
+   docker compose up --build --detach --wait
+   ```
+
+3. Open http://localhost:8080. There are sample products to try it with.
+
+Create an account to shop, or sign in with the admin email and password from `.env` to manage
+products. `docker compose down` stops the shop and keeps its data. Adding `--volumes` deletes the
+data too.
+
+### While working on the code
+
+You need the .NET 10 SDK, Node 24 or newer, and Docker. Fill in `.env` as above, then:
+
+**1. Start only the database.**
 
 ```powershell
-docker compose up -d --wait
+docker compose up --detach --wait db
 ```
 
 **2. Give the API its settings.** They are kept outside the project, so they can't end up on
-GitHub. Replace the parts in capitals:
+GitHub. Use the values from your `.env` for the parts in capitals:
 
 ```powershell
 cd api/src/OnlineStore.Api
-dotnet user-secrets set "ConnectionStrings:Store" "Server=tcp:127.0.0.1,1433;Database=OnlineStore;User Id=sa;Password=DB_PASSWORD_FROM_ENV;TrustServerCertificate=True"
-dotnet user-secrets set "Jwt:SigningKey" "ANY_LONG_RANDOM_TEXT_OF_32_CHARACTERS_OR_MORE"
-dotnet user-secrets set "Setup:AdminEmail" "admin@example.com"
-dotnet user-secrets set "Setup:AdminPassword" "YOUR_ADMIN_PASSWORD"
+dotnet user-secrets set "ConnectionStrings:Store" "Server=tcp:127.0.0.1,1433;Database=OnlineStore;User Id=sa;Password=DB_PASSWORD;TrustServerCertificate=True"
+dotnet user-secrets set "Jwt:SigningKey" "JWT_SIGNING_KEY"
+dotnet user-secrets set "Setup:AdminEmail" "ADMIN_EMAIL"
+dotnet user-secrets set "Setup:AdminPassword" "ADMIN_PASSWORD"
 ```
 
-**3. Start the API.** The first start creates the database, the admin and some sample products.
+**3. Start the API.** The first start creates the database, the admin and the sample products.
+The API describes itself at http://localhost:5277/swagger.
 
 ```powershell
 dotnet run
@@ -44,9 +61,6 @@ npm ci
 npm start
 ```
 
-Sign in as the admin to manage products, or create an account to shop. The API describes itself
-at http://localhost:5277/swagger.
-
 ## Test it
 
 ```powershell
@@ -59,7 +73,8 @@ cd client
 npm test
 ```
 
-The API tests start their own SQL Server in Docker and throw it away afterwards.
+The API tests start their own SQL Server in Docker, under the same licence, and throw it away
+afterwards.
 
 ## How it works
 
@@ -85,6 +100,9 @@ gives the same message for an unknown email and a wrong password.
 **The search lives in the address bar,** so Back, refresh and shared links work. The cart keeps
 only product ids and quantities; names, prices and stock are loaded fresh.
 
+**The browser talks to one address.** nginx sends the client's files and passes anything under
+`/api` on to the API. It also tells browsers to run only the shop's own scripts.
+
 **The API tests use a real SQL Server,** because the rules above depend on how it locks rows and
 checks constraints. An in-memory stand-in would pass without proving them.
 
@@ -96,7 +114,8 @@ checks constraints. An in-memory stand-in would pass without proving them.
 - A limit on sign-in attempts, and protection against the same order being sent again after a
   lost connection.
 - The sign-in token is kept in `localStorage`. That is simple and survives a refresh, but a
-  script injected into the page could read it. A real shop should use an HttpOnly cookie.
+  script injected into the page could read it. Allowing only the shop's own scripts makes that
+  harder. A real shop should use an HttpOnly cookie.
 - Locally, the API signs in to SQL Server as `sa`. A real one needs its own login with fewer
   rights.
 

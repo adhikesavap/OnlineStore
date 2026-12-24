@@ -1,6 +1,33 @@
 name: online-store
 
 services:
+  web:
+    build: client
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+    # Asks for the categories the way a browser would. Healthy means that the client, the API
+    # and the database all work together.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/categories"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: api
+    environment:
+      ConnectionStrings__Store: Server=db;Database=OnlineStore;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Setup__MigrateDatabase: "true"
+      Setup__AddSampleProducts: "true"
+      Setup__AdminEmail: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      Setup__AdminPassword: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
