@@ -1,0 +1,21 @@
+<header>
+  <div class="bar">
+    <a class="brand" routerLink="/">
+      <img src="favicon.svg" alt="" width="32" height="32" />
+      Online Store
+    </a>
+
+    @if (session.user(); as user) {
+      <span class="name">{{ user.name }}</span>
+      <button mat-icon-button type="button" aria-label="Sign out" (click)="signOut()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    } @else {
+      <a mat-button routerLink="/login">Sign in</a>
+    }
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>

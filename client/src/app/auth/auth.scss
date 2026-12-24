@@ -1,0 +1,28 @@
+.panel {
+  width: min(100% - 2rem, 25rem);
+  margin: 3rem auto;
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.note,
+.problem {
+  margin-top: 1rem;
+}
+
+.note,
+.switch {
+  color: var(--muted);
+}
+
+.switch {
+  margin-top: 1.25rem;
+}

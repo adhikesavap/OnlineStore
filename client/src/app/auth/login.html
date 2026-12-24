@@ -1,0 +1,33 @@
+<section class="panel">
+  <h1>Sign in</h1>
+
+  @if (expired() && !problem()) {
+    <p class="note" role="status">You were signed out after an hour. Sign in to carry on.</p>
+  }
+  @if (problem(); as message) {
+    <p class="problem" role="alert">{{ message }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field>
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="email" />
+      <mat-error>Enter your email address.</mat-error>
+    </mat-form-field>
+
+    <app-password-field
+      [control]="form.controls.password"
+      autocomplete="current-password"
+      error="Enter your password."
+    />
+
+    <button mat-flat-button type="submit" [disabled]="busy()">
+      {{ busy() ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+
+  <p class="switch">
+    New here?
+    <a routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Create an account</a>
+  </p>
+</section>
