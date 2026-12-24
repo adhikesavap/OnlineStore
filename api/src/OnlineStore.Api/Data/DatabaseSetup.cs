@@ -6,36 +6,44 @@ using OnlineStore.Api.Services;
 
 namespace OnlineStore.Api.Data;
 
-/// <summary>Gets the database ready before the app takes requests.</summary>
+/// <summary>
+/// Gets the database ready. A hosted service runs after the settings have been
+/// checked and before the app takes requests, which is exactly when we want it.
+/// </summary>
 public class DatabaseSetup(
-    ApplicationDbContext db,
+    IServiceScopeFactory scopes,
     IPasswordHasher<User> passwordHasher,
     IOptions<SetupOptions> options,
-    ILogger<DatabaseSetup> logger)
+    ILogger<DatabaseSetup> logger) : IHostedService
 {
     private readonly SetupOptions _setup = options.Value;
 
-    public async Task RunAsync()
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
-        if (_setup.MigrateDatabase)
-            await db.Database.MigrateAsync();
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        await AddAdminAsync();
+        if (_setup.MigrateDatabase)
+            await db.Database.MigrateAsync(cancellationToken);
+
+        await AddAdminAsync(db, cancellationToken);
     }
 
-    private async Task AddAdminAsync()
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    private async Task AddAdminAsync(ApplicationDbContext db, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(_setup.AdminEmail) || string.IsNullOrWhiteSpace(_setup.AdminPassword))
             return;
 
         var email = AuthService.Normalize(_setup.AdminEmail);
-        if (await db.Users.AnyAsync(u => u.Email == email))
+        if (await db.Users.AnyAsync(u => u.Email == email, cancellationToken))
             return;
 
         var admin = new User { Email = email, Name = "Store admin", Role = Roles.Admin };
         admin.PasswordHash = passwordHasher.HashPassword(admin, _setup.AdminPassword);
         db.Users.Add(admin);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Created the first admin account.");
     }
 }
