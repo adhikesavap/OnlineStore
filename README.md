@@ -120,9 +120,7 @@ checks constraints. An in-memory stand-in would pass without proving them.
 - Locally, the API signs in to SQL Server as `sa`. A real one needs its own login with fewer
   rights.
 
-## Credit
+## History
 
-This grew out of two projects by [Anand-wase](https://github.com/Anand-wase):
-[OnlineShopping](https://github.com/Anand-wase/OnlineShopping), the first version of the API, and
-[AngularShoppingCart](https://github.com/Anand-wase/AngularShoppingCart), the first version of the
-client. The first two commits bring them in, and say what was left out.
+This started as two smaller projects, an API on .NET 7 and a shopping cart in Angular 19. The first
+two commits bring them in. Almost all of today's code was written after that.
