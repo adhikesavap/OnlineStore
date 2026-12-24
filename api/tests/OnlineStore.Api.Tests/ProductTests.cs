@@ -49,7 +49,7 @@ public class ProductTests(StoreApp app)
     {
         var word = app.Unique("paging").Replace(" ", "");
         for (var i = 0; i < 5; i++)
-            await app.AddProductAsync(price: 10, name: $"{word} {i}"); // same price, so only the tie-break orders them
+            await app.AddProductAsync(price: 10, name: $"{word} {i}"); // one price: with nothing to break the tie, SQL Server may return them in any order
         using var client = app.CreateClient();
 
         var pages = new List<PagedResult<ProductDto>>();
