@@ -5,7 +5,15 @@
 </div>
 
 <div class="details">
-  <p class="category">{{ product().categoryName }}</p>
+  <div class="top">
+    <p class="category">{{ product().categoryName }}</p>
+    <!-- Always on the page, so no button moves and screen readers notice the change. -->
+    <p class="in-cart" role="status">
+      @if (inCart(); as quantity) {
+        {{ quantity }} in your cart
+      }
+    </p>
+  </div>
   <h2>{{ product().name }}</h2>
   <p class="description">{{ product().description }}</p>
 
@@ -31,8 +39,4 @@
       </button>
     }
   </div>
-
-  @if (inCart(); as quantity) {
-    <p class="in-cart" role="status">{{ quantity }} in your cart</p>
-  }
 </div>
