@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Local settings and secrets
+.env
+*.local.json
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
