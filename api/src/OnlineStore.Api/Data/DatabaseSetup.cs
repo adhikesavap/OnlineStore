@@ -27,6 +27,12 @@ public class DatabaseSetup(
             await db.Database.MigrateAsync(cancellationToken);
 
         await AddAdminAsync(db, cancellationToken);
+
+        if (_setup.AddSampleProducts && !await db.Products.AnyAsync(cancellationToken))
+        {
+            db.Products.AddRange(SampleProducts.All);
+            await db.SaveChangesAsync(cancellationToken);
+        }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

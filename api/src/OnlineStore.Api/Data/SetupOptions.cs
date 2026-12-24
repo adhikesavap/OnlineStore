@@ -7,6 +7,9 @@ public class SetupOptions
 
     public bool MigrateDatabase { get; set; }
 
+    /// <summary>Fills an empty shop with products, for development and demos.</summary>
+    public bool AddSampleProducts { get; set; }
+
     /// <summary>
     /// Leave both empty to skip. Signing up only ever makes customers,
     /// so this is how the first admin gets in.

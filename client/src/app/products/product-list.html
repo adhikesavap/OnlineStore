@@ -1,0 +1,59 @@
+<div class="page">
+  <h1>Shop</h1>
+  <app-search-bar />
+
+  @if (categories.hasValue()) {
+    <nav class="categories" aria-label="Categories">
+      <a
+        routerLink="."
+        [queryParams]="{ category: null, page: null }"
+        queryParamsHandling="merge"
+        [attr.aria-current]="search.category() === null ? 'true' : null"
+        >All</a
+      >
+      @for (category of categories.value(); track category.id) {
+        <a
+          routerLink="."
+          [queryParams]="{ category: category.id, page: null }"
+          queryParamsHandling="merge"
+          [attr.aria-current]="search.category() === category.id ? 'true' : null"
+          >{{ category.name }}</a
+        >
+      }
+    </nav>
+  }
+
+  @if (search.error()) {
+    <div class="problem" role="alert">
+      <p>We couldn't load the products.</p>
+      <button mat-button type="button" (click)="search.reload()">Try again</button>
+    </div>
+  } @else if (search.result(); as result) {
+    @if (result.items.length) {
+      <div class="grid" [attr.aria-busy]="search.loading()">
+        @for (product of result.items; track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    } @else {
+      <div class="empty">
+        <h2>Nothing matches</h2>
+        <p>Try another word or look in all categories.</p>
+        <a mat-stroked-button routerLink="." [queryParams]="{}">Show everything</a>
+      </div>
+    }
+
+    @if (result.total > result.pageSize) {
+      <mat-paginator
+        aria-label="Product pages"
+        hidePageSize
+        [length]="result.total"
+        [pageSize]="result.pageSize"
+        [pageIndex]="result.page - 1"
+        (page)="search.change({ page: $event.pageIndex + 1 })"
+      />
+    }
+  } @else {
+    <p class="loading" role="status">Loading products…</p>
+  }
+</div>

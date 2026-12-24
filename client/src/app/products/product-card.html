@@ -1,0 +1,38 @@
+<div class="picture">
+  @if (product().imageUrl; as url) {
+    <img [src]="url" alt="" loading="lazy" />
+  }
+</div>
+
+<div class="details">
+  <p class="category">{{ product().categoryName }}</p>
+  <h2>{{ product().name }}</h2>
+  <p class="description">{{ product().description }}</p>
+
+  <div class="buy">
+    <div>
+      <p class="price">{{ product().price | currency }}</p>
+      @if (product().stock === 0) {
+        <p class="stock">Sold out</p>
+      } @else if (product().stock <= 5) {
+        <p class="stock">Only {{ product().stock }} left</p>
+      }
+    </div>
+
+    @if (product().stock > 0) {
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="noMore()"
+        [attr.aria-label]="'Add ' + product().name + ' to cart'"
+        (click)="add()"
+      >
+        {{ inCart() ? 'Add another' : 'Add to cart' }}
+      </button>
+    }
+  </div>
+
+  @if (inCart(); as quantity) {
+    <p class="in-cart" role="status">{{ quantity }} in your cart</p>
+  }
+</div>
