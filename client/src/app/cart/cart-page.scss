@@ -37,8 +37,22 @@ li {
     border-top: 1px solid var(--line);
   }
 
+  // On a phone the name gets the whole first row.
   @media (max-width: 36rem) {
-    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    grid-template-columns: 4rem auto minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+
+    .picture {
+      grid-row: span 2;
+    }
+
+    .what {
+      grid-column: span 2;
+    }
+
+    .quantity {
+      margin-left: -0.75rem;
+    }
   }
 }
 
@@ -84,10 +98,6 @@ li {
   text-align: right;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-
-  @media (max-width: 36rem) {
-    grid-column: 2 / -1;
-  }
 }
 
 aside {

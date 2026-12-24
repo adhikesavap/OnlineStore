@@ -2,7 +2,7 @@
   <h1>Sign in</h1>
 
   @if (expired() && !problem()) {
-    <p class="note" role="status">You were signed out after an hour. Sign in to carry on.</p>
+    <p class="note" role="status">Your sign-in has run out. Sign in again to carry on.</p>
   }
   @if (problem(); as message) {
     <p class="problem" role="alert">{{ message }}</p>

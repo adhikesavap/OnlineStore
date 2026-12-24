@@ -47,6 +47,11 @@ import { ProductSearch } from './product-search';
     .sort {
       flex: 0 1 13rem;
     }
+    @media (max-width: 36rem) {
+      .sort {
+        flex-grow: 1;
+      }
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
