@@ -21,7 +21,7 @@ public class ProblemDetailsExceptionHandler(IProblemDetailsService problemDetail
         {
             RuleViolationException rule => (rule.StatusCode, rule.Message),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict,
-                "Someone else changed this after you opened it. Reload and try again."),
+                "Someone else changed this after you opened it. Close it and open it again to see their changes."),
             DbUpdateException { InnerException: SqlException { Number: DuplicateIndexRow or UniqueConstraint } } =>
                 (StatusCodes.Status409Conflict, "That name or email is already in use."),
             _ => null

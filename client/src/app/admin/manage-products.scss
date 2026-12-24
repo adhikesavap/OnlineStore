@@ -1,0 +1,70 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.table {
+  overflow-x: auto;
+  margin-top: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+table {
+  --mat-table-row-item-outline-color: var(--line);
+
+  width: 100%;
+  min-width: 40rem;
+  background: none;
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-weight: 600;
+
+  img {
+    padding: 4px;
+    border-radius: 8px;
+    background: #eef1ea;
+  }
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.low {
+  color: var(--warn);
+  font-weight: 650;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nothing {
+  padding: 2rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+mat-paginator {
+  background: none;
+}
+
+.problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}

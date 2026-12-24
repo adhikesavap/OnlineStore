@@ -10,6 +10,9 @@
       @if (session.user()) {
         <a mat-button routerLink="/orders" routerLinkActive="active">Orders</a>
       }
+      @if (session.isAdmin()) {
+        <a mat-button routerLink="/manage-products" routerLinkActive="active">Manage</a>
+      }
     </nav>
 
     <a

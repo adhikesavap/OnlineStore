@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>{{ product ? 'Edit ' + product.name : 'Add a product' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    @if (problem(); as message) {
+      <p class="problem" role="alert">{{ message }}</p>
+    }
+
+    <div class="fields">
+      <mat-form-field class="wide">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" />
+        <mat-error>Enter a name, up to 100 characters.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="wide">
+        <mat-label>Description</mat-label>
+        <textarea matInput rows="2" formControlName="description"></textarea>
+        <mat-error>Keep it under 300 characters.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="wide">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="categoryId">
+          @if (categories.hasValue()) {
+            @for (category of categories.value(); track category.id) {
+              <mat-option [value]="category.id">{{ category.name }}</mat-option>
+            }
+          }
+        </mat-select>
+        <mat-error>Pick a category.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Price</mat-label>
+        <span matTextPrefix>₹&nbsp;</span>
+        <input matInput type="number" min="0.01" step="0.01" formControlName="price" />
+        <mat-error>Enter a price above zero.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>In stock</mat-label>
+        <input matInput type="number" min="0" step="1" formControlName="stock" />
+        <mat-error>Enter a whole number, zero or more.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="wide">
+        <mat-label>Picture address</mat-label>
+        <input matInput formControlName="imageUrl" placeholder="/images/t-shirt.svg" />
+        <mat-error>Start with / or https://</mat-error>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">
+      {{ busy() ? 'Saving…' : 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>

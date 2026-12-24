@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { signedInOnly } from './auth/guards';
+import { adminOnly, signedInOnly } from './auth/guards';
 
 // Each page is its own download, so opening the shop doesn't fetch the admin pages too.
 export const routes: Routes = [
@@ -19,6 +19,12 @@ export const routes: Routes = [
     title: 'Your orders · Online Store',
     canActivate: [signedInOnly],
     loadComponent: () => import('./orders/order-history').then((m) => m.OrderHistory),
+  },
+  {
+    path: 'manage-products',
+    title: 'Manage products · Online Store',
+    canActivate: [adminOnly],
+    loadComponent: () => import('./admin/manage-products').then((m) => m.ManageProducts),
   },
   {
     path: 'login',

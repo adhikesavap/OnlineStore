@@ -1,0 +1,15 @@
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 1rem;
+  // Room for the first label, which sits on the border of its field.
+  padding-top: 0.5rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.problem {
+  margin-bottom: 1rem;
+}
