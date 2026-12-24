@@ -82,11 +82,23 @@ export class AppTester {
   }
 
   async type(label: string, value: string): Promise<void> {
-    const { htmlFor } = this.oneOf<HTMLLabelElement>('label', label, (e) => e.textContent!);
-    const field = this.screen.querySelector<HTMLInputElement>(`#${htmlFor}`)!;
+    const field = this.field(label);
     field.value = value;
     field.dispatchEvent(new Event('input'));
     await this.settle();
+  }
+
+  /** Picks an option from a dropdown, like the category of a product. */
+  async choose(label: string, option: string): Promise<void> {
+    const field = this.oneOf('mat-form-field:has(mat-select)', label, (e) => e.textContent!);
+    field.querySelector<HTMLElement>('mat-select')!.click();
+    await this.settle();
+    this.oneOf('mat-option', option, (e) => e.textContent!).click();
+    await this.settle();
+  }
+
+  fieldValue(label: string): string {
+    return this.field(label).value;
   }
 
   /** Sends the form on screen, as its button or the Enter key would. */
@@ -105,13 +117,19 @@ export class AppTester {
     }
   }
 
+  private field(label: string): HTMLInputElement {
+    const { htmlFor } = this.oneOf<HTMLLabelElement>('label', label, (e) => e.textContent!);
+    return this.screen.querySelector<HTMLInputElement>(`#${htmlFor}`)!;
+  }
+
   private oneOf<T extends HTMLElement>(
     selector: string,
     name: string,
     nameOf: (element: T) => string,
   ): T {
     const all = Array.from(this.screen.querySelectorAll<T>(selector));
-    const found = all.filter((element) => nameOf(element).includes(name));
+    const exact = all.filter((element) => nameOf(element).trim() === name);
+    const found = exact.length ? exact : all.filter((element) => nameOf(element).includes(name));
     if (found.length !== 1) {
       const names = all.map((element) => nameOf(element).trim()).join(' | ');
       throw new Error(`Expected one "${name}", found ${found.length}. On screen: ${names}`);
