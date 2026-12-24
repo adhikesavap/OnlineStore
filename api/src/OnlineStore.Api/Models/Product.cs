@@ -1,30 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
 namespace OnlineStore.Api.Models;
+
 public class Product
 {
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int ProductId { get; set; }
+    public int Id { get; set; }
 
-    [StringLength(50)]
-    [Required]
-    public string ProductName { get; set; }
-    [Required]
-    public double Price { get; set; }
-    [StringLength(300)]
-    public string? ProductDescription { get; set; } = null!;
-    [Required]
-    public int AvailableQuantity { get; set; }
-    [Required]
-    [ForeignKey("Category")]
-    public int CategoryId { get; set; }
+    [MaxLength(100)]
+    public string Name { get; set; } = "";
 
-    [StringLength(100)]
+    [MaxLength(300)]
+    public string? Description { get; set; }
+
+    [Precision(10, 2)]
+    public decimal Price { get; set; }
+
+    public int Stock { get; set; }
+
+    [MaxLength(300)]
     public string? ImageUrl { get; set; }
-    public virtual Category Category { get; set; }
+
+    public int CategoryId { get; set; }
+    public Category? Category { get; set; }
+
+    /// <summary>SQL Server changes this on every update, which is how we notice two people editing at once.</summary>
+    [Timestamp]
+    public byte[] Version { get; set; } = [];
 }

@@ -4,12 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using OnlineStore.Api;
 using OnlineStore.Api.Data;
 using OnlineStore.Api.Errors;
 using OnlineStore.Api.Models;
-using OnlineStore.Api.Repository;
-using OnlineStore.Api.Repository.IRepository;
 using OnlineStore.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,9 +15,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Store")));
 builder.Services.Configure<SetupOptions>(builder.Configuration.GetSection(SetupOptions.SectionName));
 builder.Services.AddScoped<DatabaseSetup>();
-builder.Services.AddScoped<IProductRepository, ProductRepository>();
-builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-builder.Services.AddAutoMapper(typeof(MappingConfig));
+builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<CategoryService>();
 
 // Sign-in. ValidateOnStart stops the app from running with a missing or weak key.
 builder.Services.AddOptions<JwtOptions>()

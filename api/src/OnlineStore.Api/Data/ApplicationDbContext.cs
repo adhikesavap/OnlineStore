@@ -13,11 +13,23 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     {
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
 
+        modelBuilder.Entity<Category>().HasIndex(c => c.Name).IsUnique();
         modelBuilder.Entity<Category>().HasData(
-            new Category { CategoryId = 1, CategoryName = "Clothing" },
-            new Category { CategoryId = 2, CategoryName = "Electronics" },
-            new Category { CategoryId = 3, CategoryName = "Footwear" },
-            new Category { CategoryId = 4, CategoryName = "Groceries" },
-            new Category { CategoryId = 5, CategoryName = "Mobiles" });
+            new Category { Id = 1, Name = "Clothing" },
+            new Category { Id = 2, Name = "Electronics" },
+            new Category { Id = 3, Name = "Footwear" },
+            new Category { Id = 4, Name = "Groceries" },
+            new Category { Id = 5, Name = "Mobiles" });
+
+        modelBuilder.Entity<Product>(product =>
+        {
+            product.HasIndex(p => p.Name).IsUnique();
+            product.HasOne(p => p.Category).WithMany().OnDelete(DeleteBehavior.Restrict);
+            product.ToTable(table =>
+            {
+                table.HasCheckConstraint("CK_Products_Price", "[Price] > 0");
+                table.HasCheckConstraint("CK_Products_Stock", "[Stock] >= 0");
+            });
+        });
     }
 }
