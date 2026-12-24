@@ -55,7 +55,7 @@ export class ProductDialog {
     ],
     imageUrl: [
       this.product?.imageUrl ?? '',
-      [Validators.maxLength(300), Validators.pattern(/^(\/|https?:\/\/).*/)],
+      [Validators.maxLength(300), Validators.pattern(/^(\/|https:\/\/).*/)],
     ],
   });
 

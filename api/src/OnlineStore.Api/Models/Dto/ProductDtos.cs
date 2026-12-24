@@ -19,7 +19,7 @@ public record SaveProductRequest(
     [StringLength(300)] string? Description,
     [Range(0.01, 9_999_999)] decimal Price,
     [Range(0, 100_000)] int Stock,
-    [StringLength(300), RegularExpression("^(/|https?://).*", ErrorMessage = "The image must start with / or http.")]
+    [StringLength(300), RegularExpression("^(/|https://).*", ErrorMessage = "The picture must start with / or https://")]
     string? ImageUrl,
     int CategoryId,
     byte[]? Version = null);

@@ -137,6 +137,7 @@ public class ProductTests(StoreApp app)
         Assert.Equal(HttpStatusCode.BadRequest, await Try(good with { Name = " " }));
         Assert.Equal(HttpStatusCode.BadRequest, await Try(good with { CategoryId = 9999 }));
         Assert.Equal(HttpStatusCode.BadRequest, await Try(good with { ImageUrl = "javascript:alert(1)" }));
+        Assert.Equal(HttpStatusCode.BadRequest, await Try(good with { ImageUrl = "http://example.com/shoe.png" }));
         Assert.Equal(HttpStatusCode.Conflict, await Try(good with { Name = existing.Name.ToUpperInvariant() }));
         Assert.Equal(HttpStatusCode.Created, await Try(good));
     }
