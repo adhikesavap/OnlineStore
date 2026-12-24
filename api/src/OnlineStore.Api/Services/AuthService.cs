@@ -1,9 +1,5 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using OnlineStore.Api.Data;
 using OnlineStore.Api.Errors;
 using OnlineStore.Api.Models;
@@ -14,7 +10,7 @@ namespace OnlineStore.Api.Services;
 public class AuthService(
     ApplicationDbContext db,
     IPasswordHasher<User> passwordHasher,
-    IConfiguration configuration)
+    TokenService tokens)
 {
     public async Task<LoginResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
@@ -44,23 +40,9 @@ public class AuthService(
 
     private LoginResponse SignIn(User user)
     {
-        var expires = DateTime.UtcNow.AddDays(7);
-        var key = Encoding.ASCII.GetBytes(configuration["ApiSettings:Secret"]!);
-        var handler = new JwtSecurityTokenHandler();
-        var token = handler.CreateToken(new SecurityTokenDescriptor
-        {
-            Subject = new ClaimsIdentity(
-            [
-                new Claim(ClaimTypes.Name, user.Id.ToString()),
-                new Claim(ClaimTypes.Role, user.Role)
-            ]),
-            Expires = expires,
-            SigningCredentials = new(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
-        });
-
-        return new LoginResponse(
-            handler.WriteToken(token), expires, new UserDto(user.Id, user.Name, user.Email, user.Role));
+        var (token, expiresAtUtc) = tokens.Create(user);
+        return new LoginResponse(token, expiresAtUtc, new UserDto(user.Id, user.Name, user.Email, user.Role));
     }
 
-    private static string Normalize(string email) => email.Trim().ToLowerInvariant();
+    public static string Normalize(string email) => email.Trim().ToLowerInvariant();
 }
