@@ -17,6 +17,7 @@ builder.Services.Configure<SetupOptions>(builder.Configuration.GetSection(SetupO
 builder.Services.AddHostedService<DatabaseSetup>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<OrderService>();
 
 // Sign-in. ValidateOnStart stops the app from running with a missing or weak key.
 builder.Services.AddOptions<JwtOptions>()

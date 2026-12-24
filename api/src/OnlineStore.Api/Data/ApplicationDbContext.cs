@@ -8,6 +8,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<Order> Orders => Set<Order>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,6 +31,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 table.HasCheckConstraint("CK_Products_Price", "[Price] > 0");
                 table.HasCheckConstraint("CK_Products_Stock", "[Stock] >= 0");
             });
+        });
+
+        modelBuilder.Entity<Order>().HasOne(o => o.User).WithMany().OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<OrderLine>(line =>
+        {
+            line.ToTable("OrderLines");
+            line.HasOne(l => l.Product).WithMany().OnDelete(DeleteBehavior.SetNull);
         });
     }
 }
