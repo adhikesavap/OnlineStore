@@ -22,7 +22,7 @@ orders. Admins manage the products.
 
 Create an account to shop, or sign in with the admin email and password from `.env` to manage
 products. `docker compose down` stops the shop and keeps its data. Adding `--volumes` deletes the
-data too.
+data too. Sign out in the browser as well then, because a sign-in stays valid for up to an hour.
 
 ### While working on the code
 
@@ -125,4 +125,4 @@ checks constraints. An in-memory stand-in would pass without proving them.
 This grew out of two projects by [Anand-wase](https://github.com/Anand-wase):
 [OnlineShopping](https://github.com/Anand-wase/OnlineShopping), the first version of the API, and
 [AngularShoppingCart](https://github.com/Anand-wase/AngularShoppingCart), the first version of the
-client. The first two commits are those projects as they were.
+client. The first two commits bring them in, and say what was left out.
