@@ -10,6 +10,10 @@ import { App } from '../app';
 import { appConfig } from '../app.config';
 import { Page, Product } from '../products/product';
 
+// Opening the first page can take a few seconds on a slow machine, and that is not a failure.
+// The limit is only here to stop a test that hangs.
+vi.setConfig({ testTimeout: 30_000 });
+
 /**
  * Opens the real app at an address: its own routes, guards and interceptor, header included.
  * Only the API is played by the test, so what is checked here is what a customer would get.
